@@ -12,7 +12,7 @@ def main():
         errors = []
         page.add_init_script("""
           window.__manager = {
-            active: '0', mounted: '0', foreign_mount: '0', boot_checks: '0',
+            active: '0', mounted: '0', foreign_mount: new URLSearchParams(window.location.search).get('foreign') === '1' ? '1' : '0', boot_checks: '0',
             mozilla: '1', chrome: '0', custom_path_b64: '', active_sha256: '',
             certificate_count: '0', staged: '0', last_check: 'not-run', selection: ''
           };
@@ -137,6 +137,17 @@ def main():
         assert page.locator("#active-hash").inner_text() == "Not managed"
         assert page.locator("#connection-status").get_attribute("class") == "status-chip connected"
         assert not errors, errors
+
+        page.goto(f"{app}?foreign=1")
+        page.wait_for_function("document.getElementById('active-indicator').textContent === 'OTHER OVERLAY'")
+        assert page.get_by_role("button", name="Apply selected roots").is_disabled()
+        assert page.get_by_role("button", name="Restore stock trust").is_disabled()
+        assert page.locator("#action-result").is_visible()
+        assert page.evaluate("document.documentElement.scrollWidth <= 1920")
+        assert page.locator("#action-result").evaluate("el => parseFloat(getComputedStyle(el).fontSize) >= 14")
+        assert page.locator("#action-result").evaluate("el => el.scrollWidth <= el.clientWidth")
+        assert "disable only the hook that mounts this CA path" in page.locator("#action-result").inner_text()
+        page.screenshot(path=str(screenshot), full_page=True)
         browser.close()
 
     print(f"UI browser smoke test passed at 1920x1080; screenshot: {screenshot}")

@@ -131,7 +131,13 @@ assert.equal(element("active-indicator").textContent, "OTHER OVERLAY");
 assert.equal(element("apply-button").disabled, true);
 assert.equal(element("restore-button").disabled, true);
 assert.equal(element("boot-checks-button").disabled, true);
-assert.match(element("action-result").textContent, /Another CA overlay is mounted/);
+assert.match(element("action-result").textContent, /CA Manager will not replace or unmount it/);
+assert.match(element("action-result").textContent, /disable only the hook that mounts this CA path/i);
+assert.match(element("action-result").textContent, /\/var\/lib\/webosbrew\/init\.d/);
+assert.match(element("action-result").textContent, /keep 55-ca-bundle-manager/);
+assert.match(element("action-result").textContent, /umount \/etc\/ssl\/certs\/ca-certificates\.crt/);
+assert.match(element("action-result").textContent, /don't force it/i);
+assert.match(element("action-result").textContent, /close apps or reboot/);
 
 const unavailableElements = Object.create(null);
 const unavailableDocument = {
