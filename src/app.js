@@ -112,7 +112,7 @@
     byId("apply-button").disabled = foreignMount;
     byId("restore-button").disabled = foreignMount;
     byId("boot-checks-button").disabled = busy || foreignMount;
-    if (foreignMount) setMessage("Another CA overlay is mounted. Remove or restore it before applying this bundle.", true);
+    if (foreignMount) setMessage("Another CA overlay is mounted. CA Manager will not replace or unmount it. Inspect /var/lib/webosbrew/init.d and disable only the hook that mounts this CA path (keep 55-ca-bundle-manager). Then, as root, run umount /etc/ssl/certs/ca-certificates.crt. If busy, don't force it; close apps or reboot.", true);
     updateBootCheckMessage(state);
     showConnection(true, "Root service ready");
   }

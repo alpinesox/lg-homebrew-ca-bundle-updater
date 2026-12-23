@@ -2,6 +2,10 @@
 
 A webOS Homebrew app for selecting CA sources, explicitly applying their certificates as system trust anchors, and optionally checking for upstream source updates at boot.
 
+## Release notes
+
+- **0.1.7** clarifies recovery from foreign CA overlays and improves message readability without changing trust behavior.
+
 ## Requirements
 
 - An LG webOS TV with Homebrew Channel installed. The app checks for Homebrew's root service when opened; privileged actions are unavailable if it cannot be reached.
@@ -24,7 +28,8 @@ Mozilla and Chrome apply additional purpose, scope, and policy rules that a plai
 - **Apply selected roots** builds a deduplicated PEM bundle, validates it, and bind-mounts it over `/etc/ssl/certs/ca-certificates.crt`. The firmware file itself is never overwritten. Apply takes effect immediately for new TLS connections and installs the startup hook to reapply the approved bundle on boot.
 - **Enable boot-time checks** checks selected public sources at startup and stages changed data. It does not silently apply updates; review the staged state and press Apply.
 - **Restore stock trust** unmounts the managed bundle, disables boot-time behavior, and exposes the original system bundle. It works offline.
-- If another app or script already bind-mounts the system CA path, the manager refuses to replace or unmount it. Remove that overlay and its startup hook first.
+- If another app or script already bind-mounts the system CA path, the manager refuses to replace or unmount it. Inspect `/var/lib/webosbrew/init.d` and disable only the hook that mounts this CA path; keep `55-ca-bundle-manager`.
+  Then, as root, run `umount /etc/ssl/certs/ca-certificates.crt`. If it is busy, do not force the unmount; close apps or reboot, then reopen CA Manager.
 
 Apply and Restore do not inherently require a reboot. Some running apps may cache the trust store; relaunch them, or reboot if they continue using old trust.
 
